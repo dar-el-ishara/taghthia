@@ -217,7 +217,7 @@ const SECTIONS = [
       'اشرب بدري، مش لما تعطش. كل 15-20 دقيقة شوية مية.',
       'التمرين أقل من ساعة: مية كفاية.',
       'التمرين أكتر من ساعة أو الجو حر: مشروب فيه كارب وملح (مشروب رياضي مخفف) عشان الطاقة والأملاح.',
-      'الهدف: متخسرش أكتر من 2% من وزنك بسبب العرق.'
+      'الهدف: نقص وزنك بعد التمرين ميزيدش عن 2% (ده مقياس النقص، والعرق الكلي بيتحسب بالشرب كمان).'
     ]},
     {tag:'book', h:'بعد التمرين: أول ساعتين', b:[
       'كارب 1 لـ 1.2 جم لكل كيلو في أول ساعتين، على مرات صغيرة كل 15-30 دقيقة.',
@@ -578,17 +578,19 @@ function wireCalc(){
   document.getElementById('go2').onclick = ()=>{
     const b = num('wb'), a = num('wa'), d = num('wd')||0, m = num('wm');
     if(!b || !a || b<15){ document.getElementById('out2').innerHTML = '<div class="note red">اكتب الأوزان صح.</div>'; return; }
-    const loss = (b-a)*1000 + d;
-    const pct = loss/(b*1000)*100;
+    const deficit = (b-a);
+    const loss = deficit*1000 + d;
+    const pct = deficit/b*100;
     const rate = m? (loss/1000)/(m/60) : null;
     let msg, cls;
-    if(pct>2){ msg='خسارة أكتر من 2% من الوزن. اللاعب ده ناقص مية وأداؤه بيقل. لازم يشرب أكتر قبل وأثناء التمرين.'; cls='red'; }
-    else if(pct>1){ msg='خسارة بين 1% و2%. مقبول، بس الأحسن يشرب شوية أكتر.'; cls=''; }
-    else { msg='خسارة قليلة. الشرب كفاية.'; cls='green'; }
+    if(pct>2){ msg='نقص الوزن أكتر من 2%. اللاعب ده ناقص مية وأداؤه بيقل. لازم يشرب أكتر قبل وأثناء التمرين.'; cls='red'; }
+    else if(pct>1){ msg='نقص بين 1% و2%. مقبول، بس الأحسن يشرب شوية أكتر.'; cls=''; }
+    else { msg='نقص قليل. الشرب كفاية.'; cls='green'; }
     document.getElementById('out2').innerHTML = `
-      <div class="kv"><span>السوائل المفقودة</span><b>${Math.round(loss)} مل</b></div>
-      <div class="kv"><span>نسبة الفقد من الوزن</span><b>${pct.toFixed(1)}%</b></div>
+      <div class="kv"><span>العرق الكلي (مع اللي شربه)</span><b>${Math.round(loss)} مل</b></div>
       ${rate?`<div class="kv"><span>معدل العرق</span><b>${rate.toFixed(2)} لتر/ساعة</b></div>`:''}
+      <div class="kv"><span>نقص الوزن بعد التمرين</span><b>${deficit.toFixed(1)} كجم</b></div>
+      <div class="kv"><span>نسبة النقص من الوزن</span><b>${pct.toFixed(1)}%</b></div>
       <div class="note ${cls}">${msg}</div>`;
   };
 }
