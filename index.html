@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F6F3EC">
+<title>تغذية اللاعب</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<style>
+  :root{
+    --bg:#F6F3EC; --card:#FFFFFF; --ink:#211D17; --muted:#6E6559;
+    --line:#E8E1D3; --teal:#1E7A6B; --teal-d:#145C50; --teal-soft:#E3F1ED;
+    --amber:#C07A2E; --amber-soft:#FAEEDF; --red:#A8402F; --red-soft:#FBEAE6;
+    --r:20px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family:"Segoe UI","Tahoma","Noto Naskh Arabic","Arial",sans-serif;
+    font-size:17px; line-height:1.75; -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:760px;margin:0 auto;padding:0 18px 90px}
+  /* ---------- PIN ---------- */
+  #pin{position:fixed;inset:0;background:var(--bg);z-index:50;display:flex;align-items:center;justify-content:center;padding:24px}
+  .pinbox{width:100%;max-width:340px;text-align:center}
+  .pinlogo{width:74px;height:74px;border-radius:22px;background:var(--teal);color:#fff;display:flex;align-items:center;justify-content:center;font-size:34px;margin:0 auto 16px;box-shadow:0 10px 24px rgba(30,122,107,.22)}
+  .pinbox h1{font-size:26px;margin:0 0 6px;letter-spacing:-.2px}
+  .pinbox p{color:var(--muted);font-size:15px;margin:0 0 22px}
+  .dots{display:flex;gap:12px;justify-content:center;margin-bottom:22px;direction:ltr}
+  .dot{width:14px;height:14px;border-radius:50%;background:#DCD5C6;transition:.15s}
+  .dot.on{background:var(--teal);transform:scale(1.12)}
+  .pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;direction:ltr}
+  .pad button{border:0;background:#fff;border-radius:16px;height:58px;font-size:22px;font-family:inherit;color:var(--ink);box-shadow:0 1px 0 var(--line),0 4px 12px rgba(33,29,23,.05);cursor:pointer}
+  .pad button:active{transform:scale(.97);background:var(--teal-soft)}
+  .pad .wide{font-size:16px;color:var(--muted)}
+  .pinerr{color:var(--red);font-size:14px;height:20px;margin-top:12px}
+  /* ---------- header ---------- */
+  header{position:sticky;top:0;z-index:20;background:linear-gradient(180deg,var(--bg) 72%,rgba(246,243,236,0));padding:18px 0 8px}
+  .bar{display:flex;align-items:center;gap:12px}
+  .brand{display:flex;align-items:center;gap:11px;flex:1;min-width:0}
+  .mark{width:42px;height:42px;border-radius:13px;background:var(--teal);color:#fff;display:flex;align-items:center;justify-content:center;font-size:21px;flex:0 0 auto}
+  .brand b{display:block;font-size:19px;line-height:1.25}
+  .brand span{display:block;font-size:12.5px;color:var(--muted);line-height:1.3}
+  .back{border:0;background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 14px;font-family:inherit;font-size:15px;color:var(--ink);cursor:pointer}
+  /* ---------- home ---------- */
+  .hero{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:20px;margin:8px 0 18px}
+  .hero h2{margin:0 0 6px;font-size:22px;line-height:1.35}
+  .hero p{margin:0;color:var(--muted);font-size:15.5px}
+  .rules{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+  .chip{background:var(--teal-soft);color:var(--teal-d);border-radius:999px;padding:6px 12px;font-size:13.5px}
+  .sect-title{font-size:14px;color:var(--muted);margin:22px 4px 10px;font-weight:600}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .tile{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px 14px;cursor:pointer;display:flex;flex-direction:column;gap:8px;min-height:118px}
+  .tile:active{transform:scale(.985)}
+  .tile .ic{width:36px;height:36px;border-radius:11px;background:var(--amber-soft);color:var(--amber);display:flex;align-items:center;justify-content:center;font-size:19px}
+  .tile b{font-size:16px;line-height:1.4}
+  .tile small{color:var(--muted);font-size:12.5px;line-height:1.45}
+  .tile.full{grid-column:1/-1;flex-direction:row;align-items:center;gap:14px;min-height:0}
+  .tile.full .ic{background:var(--teal-soft);color:var(--teal-d)}
+  /* ---------- section ---------- */
+  .sechead{margin:6px 0 16px}
+  .sechead h2{font-size:24px;margin:0 0 4px;line-height:1.35}
+  .sechead p{margin:0;color:var(--muted);font-size:15px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:12px}
+  .card h3{margin:0 0 10px;font-size:17.5px;line-height:1.45}
+  .card ul{margin:0;padding-inline-start:20px}
+  .card li{margin:0 0 9px;font-size:15.5px;line-height:1.72}
+  .card li:last-child{margin-bottom:0}
+  .card p{margin:0 0 10px;font-size:15.5px}
+  .card p:last-child{margin-bottom:0}
+  .tag{display:inline-block;font-size:11.5px;border-radius:999px;padding:2px 9px;margin-bottom:9px;font-weight:600}
+  .tag.book{background:var(--teal-soft);color:var(--teal-d)}
+  .tag.prac{background:var(--amber-soft);color:var(--amber)}
+  .tag.warn{background:var(--red-soft);color:var(--red)}
+  .kv{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px dashed var(--line);font-size:15.5px}
+  .kv:last-child{border-bottom:0}
+  .kv b{font-weight:600}
+  .note{background:var(--amber-soft);border-radius:14px;padding:13px 14px;font-size:14.5px;color:#7A4A16;margin-top:10px;line-height:1.65}
+  .note.green{background:var(--teal-soft);color:var(--teal-d)}
+  .note.red{background:var(--red-soft);color:var(--red)}
+  /* ---------- tools ---------- */
+  label{display:block;font-size:14px;color:var(--muted);margin:0 0 6px}
+  input[type=number]{width:100%;border:1px solid var(--line);background:#fff;border-radius:13px;padding:13px 14px;font-family:inherit;font-size:17px;color:var(--ink)}
+  .field{margin-bottom:12px}
+  .btn{width:100%;border:0;background:var(--teal);color:#fff;border-radius:14px;padding:15px;font-family:inherit;font-size:16.5px;font-weight:600;cursor:pointer;margin-top:4px}
+  .btn:active{background:var(--teal-d)}
+  .out{margin-top:14px;font-size:15.5px}
+  .out .kv b{color:var(--teal-d)}
+  .src{font-size:14px;color:var(--muted);line-height:1.7}
+  .src b{color:var(--ink)}
+  .hidden{display:none!important}
+  footer{margin-top:26px;text-align:center;font-size:12.5px;color:var(--muted)}
+</style>
+</head>
+<body>
+
+<div id="pin">
+  <div class="pinbox">
+    <div class="pinlogo"><svg viewBox="0 0 24 24" width="38" height="38" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M12 7.2l3.4 2.5-1.3 4h-4.2l-1.3-4z"/><path d="M12 3v4.2M19.6 9.7l-4.2 0M17 19l-2.9-3.3M7 19l2.9-3.3M4.4 9.7l4.2 0"/></svg></div>
+    <h1>تغذية اللاعب</h1>
+    <p>اكتب الـ PIN عشان تدخل</p>
+    <div class="dots" id="dots"><i class="dot"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div>
+    <div class="pad" id="pad">
+      <button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button>
+      <button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button>
+      <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button>
+      <button data-k="del" class="wide">مسح</button><button data-k="0">0</button><button data-k="ok" class="wide">دخول</button>
+    </div>
+    <div class="pinerr" id="pinerr"></div>
+  </div>
+</div>
+
+<div class="wrap">
+  <header>
+    <div class="bar">
+      <div class="brand">
+        <div class="mark"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M12 7.2l3.4 2.5-1.3 4h-4.2l-1.3-4z"/><path d="M12 3v4.2M19.6 9.7l-4.2 0M17 19l-2.9-3.3M7 19l2.9-3.3M4.4 9.7l4.2 0"/></svg></div>
+        <div><b>تغذية اللاعب</b><span>من كتبك، بلغة بسيطة</span></div>
+      </div>
+      <button class="back hidden" id="back">رجوع</button>
+    </div>
+  </header>
+
+  <main id="app"></main>
+  <footer>تغذية اللاعب · نسخة 1</footer>
+</div>
+
+<script>
+
+const ICONS = {"start": "M5 3v18M5 4h12l-2.5 3.5L17 11H5", "basics": "M4 15a8 5 0 0 1 16 0v2a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3z M8 15h8", "training": "M13 4a2 2 0 1 0 0 .01 M12 8l-2 4 3 2 1 5 M10 12l-4 1 M13 14l4-2", "match": "M8 4h8v5a4 4 0 0 1-8 0z M12 13v4 M9 20h6 M6 5H4v3a3 3 0 0 0 3 3 M18 5h2v3a3 3 0 0 1-3 3", "water": "M12 3s6 6.6 6 10a6 6 0 0 1-12 0c0-3.4 6-10 6-10z", "kids": "M12 4a2.5 2.5 0 1 0 0 .01 M12 9v6 M8 21l4-4 4 4 M9 12h6", "supp": "M10.5 3.5l10 10-7 7-10-10z M14 7l-3.5 3.5", "weight": "M12 3v18 M4 7h16 M4 7l-3 6h6z M20 7l3 6h-6z", "food": "M12 3a9 9 0 1 0 0 .01 M12 7a5 5 0 1 0 0 .01", "myths": "M12 3a9 9 0 1 0 0 .01 M9.5 9.2a2.6 2.6 0 1 1 3.6 2.4c-.8.4-1.1 1-1.1 1.8 M12 17h.01", "calc": "M5 3h14v18H5z M8 7h8 M8 11h.01 M12 11h.01 M16 11h.01 M8 15h.01 M12 15h.01 M16 15h.01", "src": "M4 5a2 2 0 0 1 2-2h12v18H6a2 2 0 0 1-2-2z M8 3v18"};
+function svg(k, sz){
+  const d = ICONS[k] || ICONS.start;
+  return '<svg viewBox="0 0 24 24" width="'+(sz||20)+'" height="'+(sz||20)+'" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="'+d+'"/></svg>';
+}
+
+const SECTIONS = [
+{
+  id:'start', ico:'start', t:'ابدأ من هنا', sub:'الـ 7 قواعد اللي لو مشيت عليها مش هتحتاج حاجة تانية',
+  cards:[
+    {tag:'book', h:'القواعد السبعة', b:[
+      '1) الأكل العادي أهم من أي مكمل. لو أكل اللاعب كفاية، مش ناقصه حاجة.',
+      '2) الكارب هو وقود الكورة: عيش، رز، مكرونة، بطاطس، فول، عدس، شوفان.',
+      '3) بروتين مع كل وجبة: فراخ، لحمة، سمك، بيض، لبن، جبنة قريش، فول.',
+      '4) مية قبل ما يعطش، مش بعد ما يعطش.',
+      '5) قبل الماتش بـ 3 ساعات وجبة كارب سهلة الهضم، مش دسمة.',
+      '6) بعد التمرين أو الماتش: كارب + بروتين في أول ساعة.',
+      '7) الصغير ممنوع عليه دايت ومكملات من غير دكتور.'
+    ]},
+    {tag:'prac', h:'إزاي تستخدم التطبيق', b:[
+      'كل قسم فيه كروت قصيرة. اقرأ القسم اللي محتاجه قبل الحصة أو قبل الماتش.',
+      'الكروت اللي عليها علامة «من الكتاب» الأرقام والكلام فيها من كتبك اللي في الدرايف.',
+      'الكروت اللي عليها «تطبيق عملي» دي أمثلة أكل مصري أنا كاتبها عشان تنزّل الكلام على أرضك، مش من الكتب.',
+      'في آخر التطبيق فيه قسم «المصادر» فيه اسم كل كتاب استخدمته، واللي مقدرتش أقراه مكتوب بصراحة.'
+    ]}
+  ]
+},
+{
+  id:'basics', ico:'basics', t:'الأساسيات', sub:'الطاقة والكارب والبروتين والحديد',
+  cards:[
+    {tag:'book', h:'اللاعب بيحرق قد إيه؟', b:[
+      'اللاعب اللي وزنه 60 كيلو بيحرق حوالي 1100 كالوري في الماتش الواحد، غير التدريب والأكل والحركة اليومية.',
+      'عشان كده اللاعب محتاج ياكل أكتر من اللي مش بيلعب، مش أقل. اللاعب اللي بياكل قليل بيتعب في آخر الماتش.',
+      'الطاقة مش بتيجي من وجبة واحدة قبل الماتش. اللي بيفرق هو أكل الأسبوع كله.'
+    ]},
+    {tag:'book', h:'الكارب (النشويات): أهم حاجة للاعب كورة', b:[
+      'يوم تدريب عادي: 5 لـ 7 جم كارب لكل كيلو من وزن اللاعب.',
+      'قبل ماتش أو في فترة تدريب شديد (مرتين في اليوم): 7 لـ 10 جم لكل كيلو، وممكن توصل 12.',
+      'مثال: لاعب 40 كيلو في يوم عادي محتاج 200 لـ 280 جم كارب. قبل الماتش 280 لـ 400 جم.',
+      'الكارب بيتخزن في العضلات ويخلص في الماتش. لو التخزين قليل، آخر الماتش اللاعب بيمشي مش بيجري.',
+      'الكارب بيتجدد أسرع في أول ساعتين بعد التمرين، عشان كده الأكل بعد التمرين مهم.'
+    ]},
+    {tag:'book', h:'البروتين: للبناء والإصلاح', b:[
+      '1.2 لـ 1.6 جم لكل كيلو في اليوم، وممكن توصل 2.0 في فترات التدريب الشديد.',
+      'الناشئين في سن 14-16 اللي بيتدربوا بجد: حوالي 1.6 جم لكل كيلو.',
+      'مثال: لاعب 40 كيلو → 48 لـ 64 جم بروتين في اليوم.',
+      'أغلب اللاعبين بياكلوا بروتين كفاية من الأكل العادي. مش لازم بودرة.',
+      'وزّع البروتين على الوجبات (فطار، غدا، عشا، وسناك) مش كله في وجبة واحدة.'
+    ]},
+    {tag:'book', h:'الحديد: مشكلة حقيقية في السن الصغير', b:[
+      'في دراسة على ناشئين كورة 14-16 سنة، حوالي 48% منهم كان عندهم نقص حديد من غير أنيميا، رغم إنهم بياكلوا حديد كفاية.',
+      'نقص الحديد بيعمل تعب سريع وضيق نفس وتركيز ضعيف.',
+      'الحديد في: لحمة حمراء، كبدة، عدس، فول، سبانخ. ومعاهم ليمون أو برتقال أو طماطم (فيتامين سي) عشان الجسم يمتصه أحسن.',
+      'الشاي والقهوة مع الأكل بيمنعوا امتصاص الحديد. خليهم بعد الأكل بساعة على الأقل.'
+    ]},
+    {tag:'book', h:'الدهون والفيتامينات', b:[
+      'الدهون مش عدو: الجسم محتاجها للطاقة والفيتامينات. بس مش وجبة مقلية قبل التمرين.',
+      'زيت زيتون، مكسرات، سمك، بيض، زبدة فول سوداني: دهون مفيدة.',
+      'فيتامين د والكالسيوم مهمين للنمو وللعضم عند الصغيرين (لبن، زبادي، جبنة، شمس).',
+      'الفيتامينات من الأكل أولاً: خضار وفاكهة بألوان مختلفة كل يوم.'
+    ]},
+    {tag:'prac', h:'توزيع اليوم (مثال عملي)', b:[
+      'فطار: فول + عيش بلدي + بيضة + برتقال أو كوباية لبن.',
+      'سناك الصبح: موز + حفنة مكسرات.',
+      'غدا: رز + فراخ مشوية + سلطة + عيش.',
+      'سناك قبل التمرين (ساعة): تمر أو موز.',
+      'عشا: جبنة قريش + عيش + خيار وطماطم، أو تونة + عيش.',
+      'ده مجرد شكل. المهم: كارب في كل وجبة، بروتين في كل وجبة، وخضار وفاكهة.'
+    ]}
+  ]
+},
+{
+  id:'training', ico:'training', t:'يوم التدريب', sub:'قبل وأثناء وبعد الحصة',
+  cards:[
+    {tag:'book', h:'قبل التمرين بـ 3 ساعات', b:[
+      'وجبة كارب سهلة الهضم + بروتين خفيف، وقليلة دهون وألياف عشان مش تعمل تقل في البطن.',
+      'أمثلة: رز + فراخ، مكرونة + تونة، عيش + جبنة + كوباية لبن، بطاطس مسلوقة + بيضة.',
+      'الكمية: حوالي 2 جم كارب لكل كيلو (لاعب 40 كيلو = 80 جم كارب تقريباً).'
+    ]},
+    {tag:'book', h:'قبل التمرين بساعتين: المية', b:[
+      'اشرب حوالي 500 مل مية (أو 6-8 مل لكل كيلو) قبل التمرين بساعتين.',
+      'لو هتشرب مية سادة بس، ياكل معاها حاجة صغيرة فيها ملح، عشان الجسم يمسك المية.',
+      'الطفل اللي بيعرق قليل ومش بيشرب كفاية هو أول واحد يتعب في الحر.'
+    ]},
+    {tag:'book', h:'أثناء التمرين', b:[
+      'اشرب بدري، مش لما تعطش. كل 15-20 دقيقة شوية مية.',
+      'التمرين أقل من ساعة: مية كفاية.',
+      'التمرين أكتر من ساعة أو الجو حر: مشروب فيه كارب وملح (مشروب رياضي مخفف) عشان الطاقة والأملاح.',
+      'الهدف: متخسرش أكتر من 2% من وزنك بسبب العرق.'
+    ]},
+    {tag:'book', h:'بعد التمرين: أول ساعتين', b:[
+      'كارب 1 لـ 1.2 جم لكل كيلو في أول ساعتين، على مرات صغيرة كل 15-30 دقيقة.',
+      'ومعاه بروتين: لبن، زبادي، فراخ، بيض، تونة، جبنة قريش.',
+      'أمثلة سريعة: لبن + موز + عيش، رز بلبن، ساندوتش تونة، زبادي + عسل + مكسرات.',
+      'لو التمرين خفيف واليوم مافيهوش ماتش، المهم الوجبة اللي بعدها مش السناك نفسه.'
+    ]},
+    {tag:'prac', h:'أخطاء شائعة في يوم التدريب', b:[
+      'اللاعب بييجي من المدرسة من غير أكل، ويتدرب على معدة فاضية. الحل: ساندوتش في الشنطة.',
+      'أكل دسم أو مقلي قبل التمرين بساعة → مغص وتقل.',
+      'مشربش مية طول الحصة، وبعدين يشرب لتر مرة واحدة → مغص برضه. اشرب على مرات.',
+      'سناك بعد التمرين = شيبسي أو بسكويت. ده مش استشفاء.'
+    ]}
+  ]
+},
+{
+  id:'match', ico:'match', t:'يوم الماتش', sub:'من الفطار لحد ما يخلص',
+  cards:[
+    {tag:'book', h:'القاعدة الأساسية', b:[
+      'وجبة كارب سهلة الهضم حوالي 3 ساعات قبل الماتش. مش أكتر من كده، ومش أقل.',
+      'لو الماتش الصبح، الفطار هو وجبة ما قبل الماتش.',
+      'لو الماتش العصر، الغدا الخفيف هو وجبة ما قبل الماتش.',
+      'لو الماتش بالليل، ياكل فطار متأخر، غدا خفيف، ووجبة كارب حوالي 4-5 العصر.'
+    ]},
+    {tag:'book', h:'الوجبة اللي قبل الماتش', b:[
+      'كارب كتير وسهل الهضم: رز، مكرونة، بطاطس، عيش، كورن فليكس بدون سكر كتير.',
+      'بروتين خفيف: فراخ، تونة، جبنة، بيض.',
+      'قليل دهون وقليل ألياف: ممنوع مقالي، ممنوع بقوليات كتير، ممنوع حاجات حارة.',
+      'جرّب الوجبة دي في التدريب الأول، مش أول مرة في يوم الماتش.'
+    ]},
+    {tag:'book', h:'آخر ساعة قبل الماتش', b:[
+      'لو جعان: موز أو تمر أو عيش صغير + جبنة.',
+      'ممكن كارب سائل (مشروب) بدل الأكل لو المعدة مش مستحملة.',
+      'ممنوع تجرب حاجة جديدة يوم الماتش: لا مشروب طاقة، لا مكمل جديد، لا أكل غريب.'
+    ]},
+    {tag:'book', h:'أثناء الماتش', b:[
+      'مية في نص الماتش. لو الجو حر: زجاجة مع كل لاعب.',
+      'مشروب رياضي فيه كارب وملح بيساعد في الشوط التاني، خصوصاً لو اللاعب بيعرق كتير.',
+      'ممنوع عصير مركز، مشروبات غازية، مشروبات طاقة، وقهوة للصغيرين.'
+    ]},
+    {tag:'book', h:'بعد الماتش', b:[
+      'خلال أول ساعة: كارب + بروتين. مثال: رز + فراخ، أو ساندوتش تونة + عصير، أو لبن + موز + عيش.',
+      'كمّل مية لحد ما لون البول يرجع فاتح.',
+      'لو فيه ماتش تاني بعدها بيومين أو أقل، الأكل بعد الماتش بقى أهم من أي حاجة تانية.'
+    ]},
+    {tag:'prac', h:'شنطة يوم الماتش', b:[
+      '2 زجاجة مية + مشروب رياضي.',
+      'موز أو تمر + ساندوتش جبنة أو تونة.',
+      'تيشيرت بديل (عشان العرق والبرد بعد الماتش).',
+      'ممنوع: مشروب طاقة، شوكولاتة كتير، شيبسي.'
+    ]}
+  ]
+},
+{
+  id:'water', ico:'water', t:'المية والأملاح', sub:'إزاي تعرف اللاعب ناقص مية ولا لأ',
+  cards:[
+    {tag:'book', h:'علامات النقص', b:[
+      'خسارة 2% من وزن الجسم بسبب العرق بتقلل الأداء. يعني لاعب 50 كيلو يخسر 1 كيلو مية = مشكلة.',
+      'علامات: بول غامق، صداع، تعب غريب، تشنج في العضل، تركيز ضعيف.',
+      'اللي عرقه مالح (بقع بيضا على التيشيرت، لسعة في العين) محتاج ملح أكتر من غيره.'
+    ]},
+    {tag:'book', h:'كمية الشرب', b:[
+      'قبل التمرين بساعتين: 500 مل أو 6-8 مل لكل كيلو.',
+      'أثناء التمرين: كل 15-20 دقيقة شوية مية.',
+      'الأطفال (حسب إرشادات الاتحاد الأمريكي للكورة في الكتاب): 150-270 مل كل 20 دقيقة.',
+      'بعد التمرين: كل 20 دقيقة لمدة ساعة، مش لازم تعطش عشان تشرب.'
+    ]},
+    {tag:'book', h:'الملح (الصوديوم)', b:[
+      'أغلب اللاعبين بيخسروا أقل من 3-4 جم ملح في الحصة، ومش محتاجين تعويض خاص.',
+      'اللي بيعرق كتير جداً أو بيلعب في جو حر: مشروب فيه صوديوم + سناك مالح صغير بين الشوطين.',
+      'الملح الزيادة مش حل. المهم تعويض اللي اتعرق.'
+    ]},
+    {tag:'warn', h:'حاجات ممنوعة قبل وبعد التمرين', b:[
+      'عصير فاكهة مركز: سكر كتير وممكن مغص.',
+      'مشروبات غازية: غازات وتقل.',
+      'مشروبات طاقة: كافيين عالي وسكر عالي، خطر على القلب والنوم، وممنوعة للصغيرين.',
+      'قهوة وشاي للصغيرين: لأ.'
+    ]},
+    {tag:'prac', h:'اعمل اختبار العرق للاعب', b:[
+      'وزّن اللاعب قبل التمرين (بدون جزمة، وبعد الحمام).',
+      'خليه يشرب من إزازة معمولة بالظبط (مثلاً 750 مل) وانت عارف كمية الشرب.',
+      'وزّنه تاني بعد التمرين بنفس اللبس.',
+      'افتح قسم «احسب» في التطبيق وحط الأرقام، هيقولك خسر كام ولو ده خطر.'
+    ]}
+  ]
+},
+{
+  id:'kids', ico:'kids', t:'الصغيرين والناشئين', sub:'من 4 لـ 16 سنة: إيه اللي يفرق',
+  cards:[
+    {tag:'book', h:'الطفل مش كبار مصغر', b:[
+      'الطفل بيصرف طاقة أكتر لكل كيلو من الكبير في نفس المجهود.',
+      'الطفل بيعرق أقل من الكبير، فجسمه مش بيبرد بنفس الكفاءة. عشان كده الحر أخطر عليه.',
+      'الطفل مش بيتأقلم على الحر والرطوبة زي الكبير.',
+      'التغذية للصغير مش بس وقود للتمرين: هي كمان للنمو والتطور.'
+    ]},
+    {tag:'book', h:'إيه اللي محتاجه في كل سن', b:[
+      '4-6 سنين: اللعب والحركة. أكل عادي + مية كتير + فطار قبل الأكاديمية. مفيش مكملات.',
+      '7-9 سنين: وجبة قبل التمرين بساعتين، سناك بعد التمرين، مية كل 20 دقيقة.',
+      '10-12 سنة: بداية الاهتمام بالحديد والكالسيوم، وبروتين في كل وجبة.',
+      '13-16 سنة: فترة نمو سريع. احتياج عالي من الطاقة والكارب (5-7 جم/كجم على الأقل) والبروتين (1.6 جم/كجم).'
+    ]},
+    {tag:'book', h:'نقص الحديد عند الناشئين', b:[
+      'نص الناشئين في دراسة تقريباً كان عندهم نقص حديد مخزون من غير أنيميا.',
+      'لو اللاعب بيتعب بسرعة، شاحب، أو تركيزه ضعيف: اتحاليل حديد، مش مكمل من عندك.',
+      'لحمة حمراء أو كبدة مرة في الأسبوع + عدس/فول + ليمون معاهم.'
+    ]},
+    {tag:'warn', h:'ممنوعات للصغيرين', b:[
+      'دايت تخسيس من غير دكتور: ممنوع. بيأثر على النمو والهرمونات.',
+      'مكملات (كرياتين، حوارق دهون، أحماض أمينية): ممنوع في السن ده.',
+      'مشروبات طاقة وكافيين: ممنوع.',
+      'وزن كل يوم: مش مفيد. مرة في الأسبوع كفاية.'
+    ]},
+    {tag:'prac', h:'شنطة الأكاديمية', b:[
+      'ساندوتش جبنة أو تونة + موز + إزازة مية 750 مل.',
+      'لو التمرين بعد المدرسة: ياكل الساندوتش قبل الحصة بساعة.',
+      'بعد الحصة: لبن أو زبادي + تمر، وبعدها عشا عادي في البيت.',
+      'ملابس بديلة في الشتا عشان ما يبردش بعد العرق.'
+    ]}
+  ]
+},
+{
+  id:'supp', ico:'supp', t:'المكملات بصراحة', sub:'إيه اللي ليه دليل، وإيه اللي فلوس على الفاضي',
+  cards:[
+    {tag:'book', h:'القاعدة الأولى', b:[
+      'الأكل الأول. المكمل مش بيعوّض أكل ناقص.',
+      'أغلب اللاعبين بياكلوا بروتين كفاية من الأكل العادي.',
+      'أي مكمل للصغيرين: لأ، إلا بتوصية دكتور.',
+      'المكملات مش مضمونة إنها نضيفة، وممكن تكون فيها مواد ممنوعة → إيقاف اللاعب.'
+    ]},
+    {tag:'book', h:'اللي عليه دليل قوي', b:[
+      'الكرياتين: بيزود القوة والأداء في المجهود القصير الشديد (أقل من 4 دقايق). الدليل عليه قوي، لكنه للبالغين مش للناشئين.',
+      'الكافيين: بيحسن التحمل ويقلل الإحساس بالتعب عند البالغين (3-6 مجم لكل كيلو). مش للصغيرين، ومش بديل عن النوم.',
+      'مشروب الكارب والملح أثناء المجهود الطويل: دليله قوي، وأرخص وأأمن من أي مكمل.'
+    ]},
+    {tag:'book', h:'اللي غالباً مش محتاجه', b:[
+      'بروتين بودرة: لو اللاعب بياكل فراخ/بيض/لبن/فول كفاية، مش هيفرق.',
+      'فيتامينات لكل واحد: مفيدة بس لو فيه نقص حقيقي (تحاليل).',
+      'أحماض أمينية منفصلة: الأكل فيه نفس الحاجة وأرخص.',
+      'حوارق الدهون ومشروبات الطاقة: مفيش دليل، وفيهم خطر.'
+    ]},
+    {tag:'warn', h:'علامات خطر', b:[
+      'حد بيبيعلك مكمل «سري» أو «زي اللي بياخده المحترفين»: ابعد.',
+      'مكمل مكتوب عليه إنه بيزود الهرمونات أو التستوستيرون: ممنوع تماماً.',
+      'مفيش مكمل يستاهل إن اللاعب يخسر صحته أو يتوقف.'
+    ]},
+    {tag:'prac', h:'لو اللاعب عايز مكمل', b:[
+      'اسأله الأول: بتاكل كام مرة في اليوم؟ كام ساعة نوم؟ بتشرب مية كفاية؟',
+      'صلّح الأكل والنوم الأول لمدة شهر.',
+      'لو لسه محتاج: دكتور تغذية أو طبيب رياضي، ومكمل من شركة معروفة بجرعة مكتوبة.',
+      'بلاش تشتري من النت أو من الجيم من غير فاتورة ومصدر واضح.'
+    ]}
+  ]
+},
+{
+  id:'weight', ico:'weight', t:'الوزن', sub:'زيادة صح، وتخسيس آمن',
+  cards:[
+    {tag:'book', h:'قبل أي حاجة', b:[
+      'الوزن لوحده مش مقياس. المهم الوزن مع الطول والسن ومرحلة النمو.',
+      'اللاعب الشاب اللي بيكبر طوله بيزيد وزنه طبيعي. مش كل زيادة وزن دهون.',
+      'وزن مرة في الأسبوع، الصبح، بعد الحمام، بنفس اللبس.'
+    ]},
+    {tag:'book', h:'زيادة وزن (عضل)', b:[
+      'زيد أكل بسيط: 300-500 كالوري زيادة في اليوم، مش ضعف الأكل.',
+      'بروتين في كل وجبة + تدريب مقاومة (أوزان أو وزن الجسم).',
+      'الزيادة الصح: 0.25-0.5 كيلو في الأسبوع. أسرع من كده = دهون.',
+      'نوم 8 ساعات على الأقل. العضل بيتبني في النوم.'
+    ]},
+    {tag:'book', h:'تخسيس (للبالغين بس)', b:[
+      'ببطء: 0.5 كيلو في الأسبوع بالكتير.',
+      'متقللش الكارب أوي: اللاعب محتاج طاقة للتمرين.',
+      'متقللش الأكل قبل التمرين. قلل من السكريات والمقليات والمشروبات الغازية الأول.',
+      'الصغير في سن النمو: تخسيس بس بإشراف دكتور.'
+    ]},
+    {tag:'prac', h:'أخطاء الوزن', b:[
+      'لبس بلاستيك أو ملابس تقيلة عشان يعرق أكتر: خطر، وبيخس مية مش دهون.',
+      'ميزان كل يوم والزعل من الرقم: مش مفيد.',
+      'التمرين على معدة فاضية عشان «يحرق دهون»: بيقلل الأداء وممكن يخسر عضل.',
+      'سكيب الفطار عشان «يقلل السعرات»: بيقلل الطاقة في التمرين وبيزود الأكل آخر اليوم.'
+    ]}
+  ]
+},
+{
+  id:'food', ico:'food', t:'أكل مصري عملي', sub:'من السوق المصري، مش كلام كتب أجنبية',
+  cards:[
+    {tag:'prac', h:'كارب مصري', b:[
+      'عيش بلدي، رز، مكرونة، بطاطس، فول، عدس، شوفان، تمر، موز، عيش فينو.',
+      'قبل التمرين: رز أو مكرونة أو بطاطس مسلوقة. مش مكرونة بالبشاميل.',
+      'سناك سريع: عيش + جبنة، موز، تمر، كورن فليكس بدون سكر كتير.'
+    ]},
+    {tag:'prac', h:'بروتين مصري', b:[
+      'فراخ، لحمة، سمك (بلطي/بوري)، بيض، جبنة قريش، جبنة بيضا، لبن، زبادي، تونة، فول، عدس.',
+      'جبنة قريش أرخص وأحسن من الجبنة الرومي (دهون وملح أقل).',
+      'كبدة مرة في الأسبوع: حديد كتير.'
+    ]},
+    {tag:'prac', h:'3 وجبات جاهزة', b:[
+      'فطار لاعب: فول + عيش بلدي + بيضة + طماطم وخيار + برتقال.',
+      'غدا لاعب: رز + فراخ مشوية + سلطة + عيش. (نص الطبق رز، ربع فراخ، ربع خضار)',
+      'عشا لاعب: جبنة قريش + عيش + خيار + كوباية لبن، أو تونة + عيش + سلطة.'
+    ]},
+    {tag:'prac', h:'سناكس سريعة للشنطة', b:[
+      'موز + حفنة فول سوداني.',
+      'تمر + لبن.',
+      'زبادي + عسل + شوفان.',
+      'ساندوتش جبنة قريش + خيار.',
+      'مكسرات غير مملحة (مش كيس شيبسي).'
+    ]},
+    {tag:'prac', h:'حاجات نقللها', b:[
+      'مشروبات غازية وعصائر معلبة كل يوم.',
+      'شيبسي وبسكويت وكيك قبل التمرين.',
+      'مقليات قبل الماتش.',
+      'مشروبات طاقة.',
+      'أكل من بره كل يوم (فلافل وسجق مش وحش، بس مش أساس).'
+    ]}
+  ]
+},
+{
+  id:'myths', ico:'myths', t:'خرافات وأسئلة', sub:'اللي بيتقال في الملعب، والصح',
+  cards:[
+    {tag:'book', h:'«مية أثناء التمرين بتعمل مغص»', b:['غلط. قلة المية هي اللي بتعمل تعب وتشنج وصداع. الصح: شرب على مرات صغيرة.']},
+    {tag:'book', h:'«لازم تتعرق كتير عشان تستفيد»', b:['غلط. العرق مش مقياس للاستفادة. العرق الزيادة معناه إنك محتاج تشرب أكتر.']},
+    {tag:'book', h:'«العصير قبل الماتش بيحسن الأداء»', b:['العصير المركز سكر كتير وممكن يعمل مغص. لو هتشرب كارب قبل الماتش، مشروب مخفف أفضل.']},
+    {tag:'book', h:'«مشروب طاقة يديك طاقة»', b:['مشروب الطاقة كافيين وسكر. مش بيحسن أداء رياضي حقيقي، وخطر على القلب والنوم، وممنوع للصغيرين.']},
+    {tag:'book', h:'«لازم مكمل بروتين عشان تكبر»', b:['لأ. البروتين من الأكل كفاية لو الأكل منتظم. الفلوس اللي بتتصرف على البودرة أحسن تصرف على فراخ وبيض ولبن.']},
+    {tag:'book', h:'«الأكل قبل النوم بيخن»', b:['المهم مجموع الأكل في اليوم، مش وقت الوجبة. لكن وجبة تقيلة قبل النوم بتلخبط النوم.']},
+    {tag:'prac', h:'أسئلة بتتكرر', b:[
+      '«ياكل قبل التمرين ولا لأ؟» ياكل، حتى لو سناك صغير قبلها ساعة.',
+      '«يشرب إيه في الحر؟» مية، ولو التمرين طويل مشروب رياضي مخفف.',
+      '«اللبن قبل التمرين؟» لو مش بيضايقه، عادي. لو بيعمل مغص، خليه بعد التمرين.',
+      '«الأكل بره؟» ممكن، بس اختار مشوي مش مقلي.'
+    ]}
+  ]
+},
+{
+  id:'calc', ico:'calc', t:'احسب', sub:'احتياج اللاعب + اختبار العرق',
+  cards:[]
+},
+{
+  id:'src', ico:'src', t:'المصادر', sub:'اللي قريته، واللي مقدرتش أقراه',
+  cards:[
+    {tag:'book', h:'الكتب اللي اشتغلت منها', b:[
+      'Nutrition and Football — FIFA/FMARC Consensus on Sports Nutrition (Maughan, 2007). ده أهم مصدر للأرقام: الكارب، البروتين، المية، يوم الماتش، الناشئين، المكملات.',
+      '100 Questions & Answers About Sports Nutrition and Exercise.',
+      'المكملات الغذائية — د. مدحت قاسم (جامعة أم القرى).',
+      'التغذية والتركيب الجسماني — د. خالد صلاح الدين (جامعة الملك سعود).',
+      'مفاهيم التغذية الرياضية — د. عبد الكريم ضو ود. عمار الشيباني (جامعة طرابلس).',
+      'ملخص تغذية الرياضيين.'
+    ]},
+    {tag:'warn', h:'اللي مقدرتش أقراه', b:[
+      'ملف «تغذية الرياضي.pdf» في فولدر التغذية: سكانر صور من غير نص، فمقدرتش أستخدمه.',
+      'فيه كتب تانية كتير في الفولدر (زي التطبيقات العملية في التغذية 1 و2، والموسوعة العربية للغذاء) حجمها كبير ومحتاجة قراءة أطول، فمش دخلت في النسخة دي.'
+    ]},
+    {tag:'prac', h:'حدود التطبيق', b:[
+      'الأرقام اللي مكتوب عليها «من الكتاب» للبالغين إلا لو مكتوب غير كده. أرقام الصغيرين جوه قسم الصغيرين.',
+      'أمثلة الأكل المصري والأسعار والكميات بالسوق دي من عندي، مش من الكتب.',
+      'التطبيق مش بديل عن دكتور أو أخصائي تغذية. لو اللاعب عنده مرض أو بياخد دوا، اسأل دكتور.',
+      'لو رقم في التطبيق مش واضح أو حاسه غلط، قولي وأنا أظبطه من الكتاب تاني.'
+    ]}
+  ]
+}
+];
+
+/* ---------- helpers ---------- */
+const $ = s => document.querySelector(s);
+const app = $('#app');
+let cur = null;
+
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;');}
+
+function renderHome(){
+  cur = null;
+  $('#back').classList.add('hidden');
+  let h = `<section class="hero">
+    <h2>أهلاً كابتن</h2>
+    <p>ده تطبيق التغذية بتاعك. كل حاجة فيه متلخصة من كتبك اللي في الدرايف، بلغة بسيطة تنفع تقولها للاعب أو لأهله.</p>
+    <div class="rules">
+      <span class="chip">كارب = وقود</span>
+      <span class="chip">بروتين كل وجبة</span>
+      <span class="chip">مية قبل العطش</span>
+      <span class="chip">3 ساعات قبل الماتش</span>
+    </div>
+  </section>
+  <div class="sect-title">الأقسام</div>
+  <div class="grid">`;
+  SECTIONS.forEach(s=>{
+    h += `<div class="tile" data-id="${s.id}">
+      <div class="ic">${svg(s.ico)}</div>
+      <b>${s.t}</b>
+      <small>${s.sub}</small>
+    </div>`;
+  });
+  h += `</div>`;
+  app.innerHTML = h;
+  app.querySelectorAll('.tile').forEach(el=>el.onclick=()=>renderSection(el.dataset.id));
+  window.scrollTo(0,0);
+}
+
+function renderSection(id){
+  const s = SECTIONS.find(x=>x.id===id);
+  cur = id;
+  $('#back').classList.remove('hidden');
+  let h = `<div class="sechead"><h2 style="display:flex;align-items:center;gap:9px">${svg(s.ico,24)} ${s.t}</h2><p>${s.sub}</p></div>`;
+  if(id==='calc'){ h += calcUI(); }
+  else {
+    s.cards.forEach(c=>{
+      h += `<div class="card">`;
+      if(c.tag==='book') h += `<span class="tag book">من الكتاب</span>`;
+      if(c.tag==='prac') h += `<span class="tag prac">تطبيق عملي</span>`;
+      if(c.tag==='warn') h += `<span class="tag warn">خد بالك</span>`;
+      h += `<h3>${c.h}</h3><ul>` + c.b.map(x=>`<li>${x}</li>`).join('') + `</ul></div>`;
+    });
+  }
+  app.innerHTML = h;
+  if(id==='calc') wireCalc();
+  window.scrollTo(0,0);
+}
+
+function calcUI(){
+  return `<div class="card">
+    <h3>احتياج اللاعب في اليوم</h3>
+    <div class="field"><label>وزن اللاعب (كيلو)</label><input type="number" id="w" inputmode="decimal" placeholder="مثال: 40"></div>
+    <div class="field"><label>نوع اليوم</label>
+      <select id="d" style="width:100%;border:1px solid var(--line);border-radius:13px;padding:13px 14px;font-family:inherit;font-size:17px;background:#fff">
+        <option value="5">يوم تدريب عادي</option>
+        <option value="7">قبل ماتش / تدريب شديد</option>
+      </select>
+    </div>
+    <button class="btn" id="go">احسب</button>
+    <div class="out" id="out"></div>
+    <div class="note">الأرقام دي تقديرية من الكتب (كارب 5 لـ 7 أو 7 لـ 10 جم لكل كيلو، بروتين 1.2 لـ 1.6 جم لكل كيلو). مش بديل عن أخصائي تغذية.</div>
+  </div>
+
+  <div class="card">
+    <h3>اختبار العرق</h3>
+    <p>وزّن اللاعب قبل وبعد التمرين، واكتب شرب كام مية.</p>
+    <div class="field"><label>الوزن قبل (كيلو)</label><input type="number" id="wb" inputmode="decimal" placeholder="50"></div>
+    <div class="field"><label>الوزن بعد (كيلو)</label><input type="number" id="wa" inputmode="decimal" placeholder="49.2"></div>
+    <div class="field"><label>شرب كام مية (مل)</label><input type="number" id="wd" inputmode="decimal" placeholder="750"></div>
+    <div class="field"><label>مدة التمرين (دقيقة)</label><input type="number" id="wm" inputmode="decimal" placeholder="60"></div>
+    <button class="btn" id="go2">احسب العرق</button>
+    <div class="out" id="out2"></div>
+  </div>`;
+}
+
+function num(id){ const v = document.getElementById(id).value.replace(',', '.'); const n = parseFloat(v); return isFinite(n)? n : null; }
+
+function wireCalc(){
+  document.getElementById('go').onclick = ()=>{
+    const w = num('w'); const per = parseFloat(document.getElementById('d').value);
+    if(!w || w<15 || w>150){ document.getElementById('out').innerHTML = '<div class="note red">اكتب وزن صح بالكيلو.</div>'; return; }
+    const cLo = Math.round(w*per), cHi = Math.round(w*(per===5?7:10));
+    const pLo = Math.round(w*1.2), pHi = Math.round(w*1.6);
+    document.getElementById('out').innerHTML = `
+      <div class="kv"><span>كارب في اليوم</span><b>${cLo} لـ ${cHi} جم</b></div>
+      <div class="kv"><span>بروتين في اليوم</span><b>${pLo} لـ ${pHi} جم</b></div>
+      <div class="kv"><span>قبل التمرين بساعتين</span><b>${Math.round(w*6)} لـ ${Math.round(w*8)} مل مية</b></div>
+      <div class="kv"><span>كارب قبل الماتش (3 ساعات)</span><b>${Math.round(w*2)} جم</b></div>`;
+  };
+  document.getElementById('go2').onclick = ()=>{
+    const b = num('wb'), a = num('wa'), d = num('wd')||0, m = num('wm');
+    if(!b || !a || b<15){ document.getElementById('out2').innerHTML = '<div class="note red">اكتب الأوزان صح.</div>'; return; }
+    const loss = (b-a)*1000 + d;
+    const pct = loss/(b*1000)*100;
+    const rate = m? (loss/1000)/(m/60) : null;
+    let msg, cls;
+    if(pct>2){ msg='خسارة أكتر من 2% من الوزن. اللاعب ده ناقص مية وأداؤه بيقل. لازم يشرب أكتر قبل وأثناء التمرين.'; cls='red'; }
+    else if(pct>1){ msg='خسارة بين 1% و2%. مقبول، بس الأحسن يشرب شوية أكتر.'; cls=''; }
+    else { msg='خسارة قليلة. الشرب كفاية.'; cls='green'; }
+    document.getElementById('out2').innerHTML = `
+      <div class="kv"><span>السوائل المفقودة</span><b>${Math.round(loss)} مل</b></div>
+      <div class="kv"><span>نسبة الفقد من الوزن</span><b>${pct.toFixed(1)}%</b></div>
+      ${rate?`<div class="kv"><span>معدل العرق</span><b>${rate.toFixed(2)} لتر/ساعة</b></div>`:''}
+      <div class="note ${cls}">${msg}</div>`;
+  };
+}
+
+/* ---------- PIN ---------- */
+let entry = '';
+const dots = document.querySelectorAll('#dots .dot');
+function paint(){ dots.forEach((d,i)=>d.classList.toggle('on', i<entry.length)); }
+function unlock(){ $('#pin').style.display='none'; try{localStorage.setItem('tgh_ok','1');}catch(e){} renderHome(); }
+function press(k){
+  if(k==='del'){ entry = entry.slice(0,-1); paint(); return; }
+  if(k==='ok'){ check(); return; }
+  if(entry.length<6){ entry += k; paint(); if(entry.length===6) check(); }
+}
+function check(){
+  if(entry==='203208'){ $('#pinerr').textContent=''; unlock(); }
+  else { $('#pinerr').textContent='الرقم غلط، جرب تاني'; entry=''; paint(); }
+}
+document.getElementById('pad').addEventListener('click', e=>{
+  const b = e.target.closest('button'); if(!b) return; press(b.dataset.k);
+});
+document.addEventListener('keydown', e=>{
+  if($('#pin').style.display==='none') return;
+  if(/^[0-9]$/.test(e.key)) press(e.key);
+  else if(e.key==='Backspace') press('del');
+  else if(e.key==='Enter') press('ok');
+});
+
+$('#back').onclick = ()=> renderHome();
+
+let saved=''; try{saved=localStorage.getItem('tgh_ok')||'';}catch(e){}
+if(saved==='1' || location.hash.indexOf('#demo')===0){ unlock();
+  const parts = location.hash.split('/');
+  if(parts[1]) renderSection(parts[1]);
+  if(parts[1]==='calc' && parts[2]){
+    const wEl=document.getElementById('w'); if(wEl){ wEl.value=parts[2]; document.getElementById('go').click(); }
+    if(parts[3]){ const b=document.getElementById('wb'),a=document.getElementById('wa'),d=document.getElementById('wd'),m=document.getElementById('wm');
+      if(b&&parts[3]){ b.value=parts[3]; a.value=parts[4]||''; d.value=parts[5]||''; m.value=parts[6]||''; document.getElementById('go2').click(); } }
+  }
+}
+else { renderHome(); $('#pin').style.display='flex'; }
+
+/* service worker */
+if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js').catch(()=>{}); }
+</script>
+</body>
+</html>
